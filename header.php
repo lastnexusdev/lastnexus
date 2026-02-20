@@ -3,6 +3,8 @@ $currentPage = basename($_SERVER['PHP_SELF']);
 $isGameStudio = in_array($currentPage, [
     'game-studio.php'
 ]);
+if (session_status() === PHP_SESSION_NONE) { session_start(); }
+$isAdmin = !empty($_SESSION['admin_id']);
 ?>
 
 <!DOCTYPE html>
@@ -211,7 +213,12 @@ body {
             </nav>
 
             <!-- CTA -->
-            <button class="cta">JOIN NOW</button>
+            <div style="display:flex; align-items:center; gap:1rem;">
+                <button class="cta">JOIN NOW</button>
+                <?php if ($isAdmin): ?>
+                <a href="/admin/index.php" style="color:#4FC3F7;font-size:0.75rem;text-decoration:none;font-family:'Orbitron',sans-serif;letter-spacing:0.1em;white-space:nowrap;">ADMIN</a>
+                <?php endif; ?>
+            </div>
 
         </div>
     </div>

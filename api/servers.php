@@ -18,7 +18,7 @@ header('Access-Control-Allow-Headers: Content-Type, X-CSRF-Token');
 if ($_SERVER['REQUEST_METHOD'] === 'OPTIONS') { http_response_code(204); exit; }
 
 require_once __DIR__ . '/../db/database.php';
-require_once __DIR__ . '/../admin/auth.php';
+require_once __DIR__ . '/../admin/api_auth.php';
 
 $method = $_SERVER['REQUEST_METHOD'];
 $db = getDB();
