@@ -204,6 +204,7 @@ body {
             <!-- MAIN NAV (CENTERED ON SUB MENU) -->
             <nav class="main-nav">
                 <a href="index.php">HOME</a>
+                <a href="index.php#news">NEWS</a>
                 <a href="worlds.php">WORLDS</a>
                 <a href="game-studio.php" class="active">GAME STUDIO ▾</a>
                 <a href="community.php">COMMUNITY</a>

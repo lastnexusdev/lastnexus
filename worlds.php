@@ -51,6 +51,7 @@
             const [loading, setLoading] = useState(true);
             const [lastUpdate, setLastUpdate] = useState(null);
             const [error, setError] = useState(null);
+            const [dbServers, setDbServers] = useState([]);
 
             // Mouse glow effect
             useEffect(() => {
@@ -91,69 +92,41 @@
                 return () => clearInterval(interval);
             }, []);
 
-            // Static configuration for icons, names, descriptions
-            const serverConfig = {
-                'hytale': {
-                    icon: '⚔️',
-                    name: 'Hytale Server',
-                    desc: 'Classic survival experience with mods, quests, and a thriving economy. Perfect for adventurers.',
-                    defaultStatus: 'development'
-                },
-                'zomboid': {
-                    icon: '🧟',
-                    name: 'Zomboid Server',
-                    desc: 'Survive the zombie apocalypse with friends. Build, scavenge, and outlast the horde in this intense survival experience.',
-                    defaultStatus: 'offline'
-                },
-                'minecraft': {
-                    icon: '🌍',
-                    name: 'McWrold',
-                    desc: 'A survival-focused eco server where every action matters. Gather resources, trade with players, build sustainable towns, and shape a living world driven by a player-run economy and long-term progression.',
-                    defaultStatus: 'offline'
-                },
-                '7days': {
-                    icon: '☠️',
-                    name: '7 Days to Die',
-                    desc: 'A hardcore modded 7 Days to Die server built for survivalists. Face enhanced zombies, expanded crafting, custom loot, and brutal blood moons while teaming up to rebuild, fortify, and endure a world that never stops trying to kill you.',
-                    defaultStatus: 'offline'
-                }
-            };
+            // Load server config from database
+            useEffect(() => {
+                fetch('/api/servers.php')
+                    .then(r => r.json())
+                    .then(data => { if (data.success) setDbServers(data.servers); })
+                    .catch(() => {});
+            }, []);
 
-            // Merge API data with static config
+            // Merge API live-status data with DB server config
             const getWorldsData = () => {
-                if (!serverData || !serverData.servers) {
-                    return Object.entries(serverConfig).map(([id, cfg]) => ({
-                        id,
-                        icon: cfg.icon || '🎮',
-                        name: cfg.name || 'Unknown Server',
-                        desc: cfg.desc || 'No description available',
-                        status: cfg.defaultStatus || 'offline',
-                        players: 0,
-                        maxPlayers: 0,
-                        version: 'N/A',
-                        map: 'Unknown',
-                        ping: 0,
-                        playerList: []
-                    }));
-                }
+                if (dbServers.length === 0) return [];
 
-                return serverData.servers.map(apiServer => {
-                    const cfg = serverConfig[apiServer.id] || {};
-                    const status = apiServer.online ? 'online' : 'offline';
+                return dbServers.map(dbSrv => {
+                    // Look for matching live-status entry by game_type
+                    const liveMatch = serverData && serverData.servers
+                        ? serverData.servers.find(s => s.id === dbSrv.game_type)
+                        : null;
+
+                    const status = liveMatch
+                        ? (liveMatch.online ? 'online' : 'offline')
+                        : 'offline';
 
                     return {
-                        id: apiServer.id,
-                        icon: cfg.icon || '🎮',
-                        name: cfg.name || apiServer.name || 'Unnamed Server',
-                        desc: cfg.desc || 'No description available',
+                        id: dbSrv.game_type || String(dbSrv.id),
+                        icon: dbSrv.icon || '🎮',
+                        name: dbSrv.name,
+                        desc: dbSrv.description || 'No description available.',
                         status,
-                        players: apiServer.players ?? 0,
-                        maxPlayers: apiServer.maxPlayers ?? 0,
-                        version: apiServer.version || 'Unknown',
-                        map: apiServer.map || 'Unknown',
-                        ping: apiServer.ping || 0,
-                        playerList: apiServer.playerList || [],
-                        error: apiServer.error || null
+                        players:    liveMatch ? (liveMatch.players ?? 0)    : 0,
+                        maxPlayers: liveMatch ? (liveMatch.maxPlayers ?? dbSrv.max_players ?? 0) : (dbSrv.max_players ?? 0),
+                        version:    liveMatch ? (liveMatch.version || 'Unknown') : 'N/A',
+                        map:        liveMatch ? (liveMatch.map || 'Unknown')     : 'Unknown',
+                        ping:       liveMatch ? (liveMatch.ping || 0)            : 0,
+                        playerList: liveMatch ? (liveMatch.playerList || [])     : [],
+                        error:      liveMatch ? (liveMatch.error || null)        : null
                     };
                 });
             };

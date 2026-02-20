@@ -1,0 +1,12 @@
+# Disable directory listing
+Options -Indexes
+
+# Block direct access to auth helper
+<Files "auth.php">
+    Require all denied
+</Files>
+
+# Block direct access to layout helper
+<Files "layout.php">
+    Require all denied
+</Files>
